@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: database-init
+  namespace: cloud-incident-manager
+spec:
+  backoffLimit: 5
+  template:
+    metadata:
+      labels:
+        app: database-init
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: database-init
+          image: alexwerrr/cloud-incident-backend:1.0
+          command:
+            - python
+            - -c
+            - "from app import init_db; init_db(); print('Database initialised successfully')"
+          envFrom:
+            - configMapRef:
+                name: incident-config
+            - secretRef:
+                name: incident-secret

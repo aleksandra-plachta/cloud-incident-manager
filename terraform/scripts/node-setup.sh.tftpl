@@ -1,0 +1,31 @@
+#!/bin/bash
+# Prepares an Ubuntu server to be a Kubernetes node.
+# Progress is written to /var/log/node-setup.log
+set -euo pipefail
+exec > >(tee -a /var/log/node-setup.log) 2>&1
+export DEBIAN_FRONTEND=noninteractive
+
+# Kubernetes expects swap to be off.
+swapoff -a
+sed -i '/\sswap\s/d' /etc/fstab
+
+# Let the kernel route pod traffic and apply iptables rules to it.
+printf 'overlay\nbr_netfilter\n' > /etc/modules-load.d/kubernetes.conf
+modprobe -a overlay br_netfilter
+printf 'net.ipv4.ip_forward = 1\nnet.bridge.bridge-nf-call-iptables = 1\n' > /etc/sysctl.d/90-kubernetes.conf
+sysctl --system > /dev/null
+
+# Container runtime. It must use the same cgroup driver as kubelet (systemd).
+apt-get update
+apt-get install -y ca-certificates containerd curl gpg
+mkdir -p /etc/containerd /etc/apt/keyrings
+containerd config default | sed 's/SystemdCgroup = false/SystemdCgroup = true/' > /etc/containerd/config.toml
+systemctl restart containerd
+
+# Kubernetes packages, held so that a routine update cannot upgrade the cluster.
+repo="https://pkgs.k8s.io/core:/stable:/v${kubernetes_version}/deb"
+curl -fsSL "$repo/Release.key" | gpg --dearmor --yes -o /etc/apt/keyrings/kubernetes.gpg
+echo "deb [signed-by=/etc/apt/keyrings/kubernetes.gpg] $repo/ /" > /etc/apt/sources.list.d/kubernetes.list
+apt-get update
+apt-get install -y kubeadm kubectl kubelet
+apt-mark hold kubeadm kubectl kubelet

@@ -1,0 +1,17 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+*.tfvars
+
+# Secrets and keys
+secret.yaml
+*.pem
+.env
+credentials
+
+# Local files
+__pycache__/
+desktop.ini

@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Incident Manager</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">CI</span>
+            <h2>Cloud Incident<br>Manager</h2>
+        </div>
+
+        <p class="nav-label">WORKSPACE</p>
+        <nav>
+            <a href="#dashboard" class="nav-link active">Overview</a>
+            <a href="#incidents" class="nav-link">Incidents</a>
+            <a href="#new-incident" class="nav-link">New Incident</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span>Cloud Operations Platform</span>
+            <small>Version 1.0</small>
+        </div>
+    </aside>
+
+    <main class="main-content" id="dashboard">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">CLOUD OPERATIONS</p>
+                <h1>Incident Dashboard</h1>
+                <p class="subtitle">Monitor and manage infrastructure incidents.</p>
+            </div>
+            <div class="system-status" id="system-status" role="status">
+                Checking API...
+            </div>
+        </header>
+
+        <section class="stats">
+            <article class="stat-card">
+                <span>Total Incidents</span>
+                <strong id="total-count">0</strong>
+            </article>
+
+            <article class="stat-card open">
+                <span>Open</span>
+                <strong id="open-count">0</strong>
+            </article>
+
+            <article class="stat-card progress">
+                <span>In Progress</span>
+                <strong id="progress-count">0</strong>
+            </article>
+
+            <article class="stat-card resolved">
+                <span>Resolved</span>
+                <strong id="resolved-count">0</strong>
+            </article>
+        </section>
+
+        <section class="panel" id="new-incident">
+            <h2>Report an Incident</h2>
+            <p class="subtitle">Create a new infrastructure incident report.</p>
+
+            <form id="incident-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="title">Incident Title</label>
+                        <input type="text" id="title" maxlength="200"
+                            placeholder="e.g. EC2 instance unavailable" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="priority">Priority</label>
+                        <select id="priority" required>
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                            <option value="Critical">Critical</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" rows="3"
+                        placeholder="Describe the incident..." required></textarea>
+                </div>
+
+                <button type="submit" class="primary-button">
+                    + Create Incident
+                </button>
+                <p id="form-message" role="status"></p>
+            </form>
+        </section>
+
+        <section class="panel" id="incidents">
+            <div class="section-header">
+                <div>
+                    <h2>Incident Records</h2>
+                    <p class="subtitle">Track and update reported incidents.</p>
+                </div>
+                <button id="refresh-button" class="secondary-button">
+                    Refresh
+                </button>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Incident</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="incident-list"></tbody>
+                </table>
+            </div>
+
+            <p id="empty-message" hidden>No incidents reported.</p>
+        </section>
+
+        <footer class="main-footer">
+            <span>Cloud Incident Manager | v1.0</span>
+            <span id="backend-pod">Backend: Connecting...</span>
+        </footer>
+
+    </main>
+
+</body>
+</html>
